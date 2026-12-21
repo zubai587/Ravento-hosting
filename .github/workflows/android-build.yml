@@ -1,0 +1,31 @@
+name: Build Android Binary
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r26d
+          add-to-path: true
+
+      - name: Build release binary
+        env:
+          CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER: aarch64-linux-android24-clang
+        run: cargo build --release --target aarch64-linux-android
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mc_rust_proto-arm64
+          path: target/aarch64-linux-android/release/mc_rust_proto
